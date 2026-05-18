@@ -10,25 +10,32 @@ void merge(vector<int>& arr, int left, int mid, int right) {
     int n1 = mid - left + 1;
     int n2 = right - mid;
 
-    vector<int> L(n1), R(n2);
+    vector<int> L(n1);
+    vector<int> R(n2);
 
-    // Copy data
-    for (int i = 0; i < n1; i++)
+    // Copy data to temp arrays
+    for (int i = 0; i < n1; i++) {
         L[i] = arr[left + i];
+    }
 
-    for (int j = 0; j < n2; j++)
+    for (int j = 0; j < n2; j++) {
         R[j] = arr[mid + 1 + j];
+    }
 
-    int i = 0, j = 0, k = left;
+    int i = 0;
+    int j = 0;
+    int k = left;
 
-    // Merge temp arrays
+    // Merge arrays
     while (i < n1 && j < n2) {
 
         if (L[i] <= R[j]) {
+
             arr[k] = L[i];
             i++;
         }
         else {
+
             arr[k] = R[j];
             j++;
         }
@@ -38,12 +45,14 @@ void merge(vector<int>& arr, int left, int mid, int right) {
 
     // Remaining elements
     while (i < n1) {
+
         arr[k] = L[i];
         i++;
         k++;
     }
 
     while (j < n2) {
+
         arr[k] = R[j];
         j++;
         k++;
@@ -64,7 +73,7 @@ void sequentialMergeSort(vector<int>& arr, int left, int right) {
     merge(arr, left, mid, right);
 }
 
-// Parallel Merge Sort
+// Parallel Merge Sort using OpenMP
 void parallelMergeSort(vector<int>& arr, int left, int right, int depth) {
 
     if (left >= right)
@@ -72,16 +81,17 @@ void parallelMergeSort(vector<int>& arr, int left, int right, int depth) {
 
     int mid = left + (right - left) / 2;
 
-    // Limit parallel recursion depth
+    // Stop parallel recursion at lower depth
     if (depth <= 0) {
 
         sequentialMergeSort(arr, left, right);
         return;
     }
 
-    // Parallel sections
+    // Parallel Sections
     #pragma omp parallel sections
     {
+
         #pragma omp section
         {
             parallelMergeSort(arr, left, mid, depth - 1);
@@ -99,8 +109,8 @@ void parallelMergeSort(vector<int>& arr, int left, int right, int depth) {
 // Print Array
 void printArray(vector<int>& arr) {
 
-    for (int num : arr) {
-        cout << num << " ";
+    for (int i = 0; i < arr.size(); i++) {
+        cout << arr[i] << " ";
     }
 
     cout << endl;
@@ -123,7 +133,7 @@ int main() {
         cin >> arr[i];
     }
 
-    // Copies
+    // Create copies
     vector<int> seqArr = arr;
     vector<int> parArr = arr;
 
@@ -141,7 +151,7 @@ int main() {
 
     double endPar = omp_get_wtime();
 
-    // Results
+    // Output Results
     cout << "\nSequential Merge Sort Result:\n";
     printArray(seqArr);
 
@@ -161,9 +171,3 @@ int main() {
 
     return 0;
 }
-
-/*Merge Sort Complexity
-
-Merge Sort Complexity:
-
-O(nlogn)*/

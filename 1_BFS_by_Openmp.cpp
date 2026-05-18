@@ -5,6 +5,7 @@
 
 using namespace std;
 
+// Tree Node
 struct Node {
     int data;
     vector<Node*> children;
@@ -23,8 +24,9 @@ public:
         root = NULL;
     }
 
-    // Insert node level-wise
+    // Insert nodes level-wise
     void insert(int data) {
+
         Node* newNode = new Node(data);
 
         if (root == NULL) {
@@ -36,17 +38,19 @@ public:
         q.push(root);
 
         while (!q.empty()) {
+
             Node* temp = q.front();
             q.pop();
 
-            // Binary Tree (max 2 children)
+            // Binary Tree (2 children max)
             if (temp->children.size() < 2) {
                 temp->children.push_back(newNode);
                 return;
             }
 
-            for (auto child : temp->children) {
-                q.push(child);
+            // Old Dev C++ compatible loop
+            for (int i = 0; i < temp->children.size(); i++) {
+                q.push(temp->children[i]);
             }
         }
     }
@@ -57,6 +61,7 @@ public:
 
     // Sequential BFS
     void bfsSequential(Node* root) {
+
         if (root == NULL)
             return;
 
@@ -66,13 +71,14 @@ public:
         cout << "\nSequential BFS: ";
 
         while (!q.empty()) {
+
             Node* curr = q.front();
             q.pop();
 
             cout << curr->data << " ";
 
-            for (auto child : curr->children) {
-                q.push(child);
+            for (int i = 0; i < curr->children.size(); i++) {
+                q.push(curr->children[i]);
             }
         }
 
@@ -81,6 +87,7 @@ public:
 
     // Parallel BFS using OpenMP
     void bfsParallel(Node* root) {
+
         if (root == NULL)
             return;
 
@@ -93,32 +100,22 @@ public:
 
             vector<Node*> nextLevel;
 
-            // Parallel processing of current level
-            #pragma omp parallel
-            {
-                vector<Node*> localNext;
+            #pragma omp parallel for
+            for (int i = 0; i < currentLevel.size(); i++) {
 
-                #pragma omp for
-                for (int i = 0; i < currentLevel.size(); i++) {
-
-                    // Print safely
-                    #pragma omp critical
-                    {
-                        cout << currentLevel[i]->data << " ";
-                    }
-
-                    // Store children
-                    for (auto child : currentLevel[i]->children) {
-                        localNext.push_back(child);
-                    }
-                }
-
-                // Merge local vectors safely
+                // Print safely
                 #pragma omp critical
                 {
-                    nextLevel.insert(nextLevel.end(),
-                                     localNext.begin(),
-                                     localNext.end());
+                    cout << currentLevel[i]->data << " ";
+                }
+
+                // Add child nodes safely
+                for (int j = 0; j < currentLevel[i]->children.size(); j++) {
+
+                    #pragma omp critical
+                    {
+                        nextLevel.push_back(currentLevel[i]->children[j]);
+                    }
                 }
             }
 
@@ -128,6 +125,22 @@ public:
         cout << endl;
     }
 
+    // Display Tree
+    void displayTree(Node* root, int level) {
+
+        if (root == NULL)
+            return;
+
+        for (int i = 0; i < level; i++) {
+            cout << "  ";
+        }
+
+        cout << root->data << endl;
+
+        for (int i = 0; i < root->children.size(); i++) {
+            displayTree(root->children[i], level + 1);
+        }
+    }
 };
 
 int main() {
@@ -140,6 +153,7 @@ int main() {
     cin >> n;
 
     for (int i = 0; i < n; i++) {
+
         cout << "Enter node value: ";
         cin >> value;
 
@@ -148,7 +162,8 @@ int main() {
 
     Node* root = tree.getRoot();
 
-
+    cout << "\nTree Structure:\n";
+    tree.displayTree(root, 0);
 
     tree.bfsSequential(root);
 
@@ -156,25 +171,3 @@ int main() {
 
     return 0;
 }
-
-/**Enter number of nodes: 7
-Enter node value: 1
-Enter node value: 2
-Enter node value: 3
-Enter node value: 4
-Enter node value: 5
-Enter node value: 6
-Enter node value: 7
-
-Tree Structure:
-1
-  2
-    4
-    5
-  3
-    6
-    7
-
-Sequential BFS: 1 2 3 4 5 6 7
-
-Parallel BFS: 1 2 3 4 5 6 7*/

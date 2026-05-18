@@ -5,7 +5,9 @@
 
 using namespace std;
 
+// Tree Node
 struct Node {
+
     int data;
     vector<Node*> children;
 
@@ -15,10 +17,12 @@ struct Node {
 };
 
 class ParallelDFS {
+
 private:
     Node* root;
 
 public:
+
     ParallelDFS() {
         root = NULL;
     }
@@ -47,8 +51,9 @@ public:
                 return;
             }
 
-            for (auto child : temp->children) {
-                q.push_back(child);
+            // Old Dev C++ compatible loop
+            for (int i = 0; i < temp->children.size(); i++) {
+                q.push_back(temp->children[i]);
             }
         }
     }
@@ -92,53 +97,45 @@ public:
 
         cout << "\nParallel DFS: ";
 
-        #pragma omp parallel
-        {
-            #pragma omp single
-            {
-                parallelDFS(root);
-            }
-        }
+        parallelDFS(root);
 
         cout << endl;
     }
 
+    // Recursive Parallel DFS
     void parallelDFS(Node* node) {
 
         if (node == NULL)
             return;
 
-        // Print safely
+        // Safe printing
         #pragma omp critical
         {
             cout << node->data << " ";
         }
 
-        // Create parallel tasks for children
-        for (auto child : node->children) {
+        // Parallelize child traversal
+        #pragma omp parallel for
+        for (int i = 0; i < node->children.size(); i++) {
 
-            #pragma omp task
-            {
-                parallelDFS(child);
-            }
+            parallelDFS(node->children[i]);
         }
-
-        #pragma omp taskwait
     }
 
-    // Print Tree
-    void printTree(Node* root, int level = 0) {
+    // Display Tree
+    void printTree(Node* root, int level) {
 
         if (root == NULL)
             return;
 
-        for (int i = 0; i < level; i++)
+        for (int i = 0; i < level; i++) {
             cout << "  ";
+        }
 
         cout << root->data << endl;
 
-        for (auto child : root->children) {
-            printTree(child, level + 1);
+        for (int i = 0; i < root->children.size(); i++) {
+            printTree(root->children[i], level + 1);
         }
     }
 };
@@ -165,7 +162,7 @@ int main() {
     Node* root = tree.getRoot();
 
     cout << "\nTree Structure:\n";
-    tree.printTree(root);
+    tree.printTree(root, 0);
 
     tree.dfsSequential(root);
 
@@ -173,15 +170,3 @@ int main() {
 
     return 0;
 }
-
-/*Time Complexity
-
-DFS Complexity:
-
-O(V+E)
-
-Where:
-
-V = vertices
-E = edges*/
-

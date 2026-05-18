@@ -1,7 +1,6 @@
 #include <iostream>
 #include <vector>
 #include <omp.h>
-#include <cstdlib>
 
 using namespace std;
 
@@ -15,7 +14,10 @@ void sequentialBubbleSort(vector<int>& arr) {
         for (int j = 0; j < n - i - 1; j++) {
 
             if (arr[j] > arr[j + 1]) {
-                swap(arr[j], arr[j + 1]);
+
+                int temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
             }
         }
     }
@@ -33,7 +35,10 @@ void parallelBubbleSort(vector<int>& arr) {
         for (int j = 0; j < n - 1; j += 2) {
 
             if (arr[j] > arr[j + 1]) {
-                swap(arr[j], arr[j + 1]);
+
+                int temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
             }
         }
 
@@ -42,17 +47,20 @@ void parallelBubbleSort(vector<int>& arr) {
         for (int j = 1; j < n - 1; j += 2) {
 
             if (arr[j] > arr[j + 1]) {
-                swap(arr[j], arr[j + 1]);
+
+                int temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
             }
         }
     }
 }
 
-// Print array
+// Print Array
 void printArray(vector<int>& arr) {
 
-    for (int num : arr) {
-        cout << num << " ";
+    for (int i = 0; i < arr.size(); i++) {
+        cout << arr[i] << " ";
     }
 
     cout << endl;
@@ -79,13 +87,14 @@ int main() {
     vector<int> seqArr = arr;
     vector<int> parArr = arr;
 
-    // Sequential timing
+    // Sequential Time
     double startSeq = omp_get_wtime();
 
     sequentialBubbleSort(seqArr);
 
     double endSeq = omp_get_wtime();
 
+    // Parallel Time
     double startPar = omp_get_wtime();
 
     parallelBubbleSort(parArr);
@@ -112,10 +121,3 @@ int main() {
 
     return 0;
 }
-/*Time Complexity
-
-Bubble Sort Complexity:
-
-O(n
-2
-)*/
